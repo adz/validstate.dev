@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ValidState.Site/ValidState.Site.fsproj" />
+  </Folder>
+</Solution>

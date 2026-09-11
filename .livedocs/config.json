@@ -1,0 +1,5 @@
+{
+  "projects": [
+    "src/ValidState.Site/ValidState.Site.fsproj"
+  ]
+}

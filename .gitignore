@@ -1,0 +1,5 @@
+.livedocs/cache/
+.livedocs/releases/
+output/
+**/bin/
+**/obj/
