@@ -8,7 +8,6 @@ weight: 4
     <section class="projects">
       <header class="editorial-header">
         <div>
-          <p class="term-prompt" aria-hidden="true"><span class="term-path">~/projects</span> <span class="term-sigil">$</span> ls<span class="term-cursor"></span></p>
           <h1>Projects</h1>
           <p>Software I've built to explore better ways of working.</p>
         </div>
