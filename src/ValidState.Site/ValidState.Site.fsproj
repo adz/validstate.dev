@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Axial.Process" Version="0.17.0" />
+    <PackageReference Include="Reified.Data" Version="0.14.0" />
   </ItemGroup>
 </Project>
