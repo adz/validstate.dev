@@ -274,7 +274,7 @@ And if those individual operations are acquiring scoped resources, we've also go
 
 ## Let's break it a lot
 
-Some things should always be true, however the work gets scheduled. If we acquire a resource, we should release it exactly once. When the root returns, all the work it started should have finished. That should hold on a successful run, when a task fails and when we cancel the whole thing.
+Some things should always be true, however the work gets scheduled. If we acquire a resource, we should release it exactly once. When the root returns, all the work it started should have finished. That should hold on a successful run, when a task fails and when we cancel the whole thing. [These are the checks.](https://github.com/adz/axial-chaos/blob/main/Stress.fs#L299-L496)
 
 <aside class="post-callout" aria-label="Property-based testing">
   <div class="post-callout-title">Property-based testing</div>
@@ -293,9 +293,11 @@ I varied the release time because I wanted to see whether an interrupted operati
 
 Each execution has a seed so we can reproduce the generated workload, although we can't necessarily reproduce the exact scheduling of concurrent operations.
 
-Start with **Manual**, seed **1002**, in the wall below. Open the **Recorded event timeline** tab. Every release comes before `returned`. Now switch to **Early return**. It runs the same plan and reports success, but three releases happen after `returned`. There was no failure or cancellation in that plan.
+Every implementation in the wall apart from Axial is one function, [`manual`](https://github.com/adz/axial-chaos/blob/main/Stress.fs#L196-L292). Its `mode` simulates one mistake you might make writing it by hand. **Correct** is the one without a mistake.
 
-In the **Checks** tab, hover over a check or tab to it to see what it tests.
+Start with **Correct**, seed **1002**, in the wall below. Open the **Recorded event timeline** tab. Every release comes before `returned`. Now switch to **Early return**. It runs the same plan and reports success, but three releases happen after `returned`. There was no failure or cancellation in that plan.
+
+In the **Checks** tab, hover over a check or tab to it to see what it tests. Its **code** link shows how.
 
 That matters if the caller starts another batch as soon as the first one returns. It might expect to have all its connections back, while the old batch still has some of them. The outcome alone doesn't tell us that. The event log does.
 
@@ -355,3 +357,5 @@ That's a large part of why I'm building Axial.
 
 
 [Axial on GitHub](https://github.com/adz/Axial) · [Axial documentation](https://adz.github.io/Axial/)
+
+*Edit, 8 December 2026: the torture wall now has a timeline view of each run and links to the code behind each check. "Manual" is now called "Correct".*
