@@ -21,8 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const resize = () => {
         const borderHeight = frame.offsetHeight - frame.clientHeight;
-        const contentHeight = Math.max(body.scrollHeight, body.getBoundingClientRect().height);
-        frame.style.height = `${Math.ceil(contentHeight) + borderHeight}px`;
+        const height = `${Math.ceil(body.getBoundingClientRect().height) + borderHeight}px`;
+        if (frame.style.height !== height) frame.style.height = height;
       };
       observer = new ResizeObserver(resize);
       observer.observe(body);

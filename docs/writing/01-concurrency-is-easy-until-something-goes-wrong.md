@@ -131,9 +131,7 @@ In Axial, we can describe the acquisition and release of a resource together.
 
 ```fsharp no-check reason="Excerpt with setup supplied by the surrounding example"
 let acquireScopedConn =
-    Flow.scopeAcquireRelease
-        acquireConn
-        releaseConn
+    Flow.scopeAcquireRelease acquireConn releaseConn
 ```
 
 `acquireScopedConn` is a flow. Each time it runs, it acquires a connection, registers its release with the scope and returns the connection.
@@ -168,7 +166,7 @@ Each panel below is a separate pool. The squares start clear. A connection goes 
 
 The version with the late `finally` has two connections available after 16 batches. Both the tracked version and the Axial version get all 24 back after every batch.
 
-<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?v=5#connections" title="Connection pool replay" width="760" height="460" loading="lazy"></iframe>
+<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?section=connections" title="Connection pool replay" width="760" height="460"></iframe>
 
 The important comparison isn't really between the first implementation and Axial. It's between the last two.
 
@@ -214,7 +212,7 @@ These seem like fairly reasonable things to want to know.
 
 Choose a successful run, a nested failure or an external cancellation in the replay below. You can scrub through it to see which leaves still hold resources. Each leaf takes 180 ms to release its resource. All three versions record a leaf as finished after its release has finished, so the dots in the trees mean the same thing.
 
-<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html#execution" title="Nested execution replay" width="760" height="460" loading="lazy"></iframe>
+<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?section=execution" title="Nested execution replay" width="760" height="460"></iframe>
 
 ## Waiting for everything isn't quite enough
 
@@ -301,7 +299,7 @@ In the **Checks** tab, hover over a check or tab to it to see what it tests.
 
 That matters if the caller starts another batch as soon as the first one returns. It might expect to have all its connections back, while the old batch still has some of them. The outcome alone doesn't tell us that. The event log does.
 
-<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html#stress" title="Seeded runs and invariant checks" width="760" height="460" loading="lazy"></iframe>
+<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?section=stress" title="Seeded runs and invariant checks" width="760" height="460"></iframe>
 
 I look for work for 150 ms after the root returns, whichever implementation I'm running. The propagation checks allow 5 ms for timer resolution and for writes already racing with the stop signal. Both are limits of what this experiment can tell us.
 
