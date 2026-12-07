@@ -1,4 +1,34 @@
 {
+  "siteName": "Valid State",
+  "logoText": "VS",
+  "stylesheet": "assets/site.css",
+  "headHtml": "<script defer src=\"/assets/site.js\"></script>",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "navigation": [
+    {
+      "label": "About",
+      "href": "about.html"
+    },
+    {
+      "label": "Writing",
+      "href": "writing/index.html"
+    },
+    {
+      "label": "Projects",
+      "href": "projects.html"
+    },
+    {
+      "label": "RSS",
+      "href": "blog/feed.xml"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/adz"
+    }
+  ],
   "projects": [
     "src/ValidState.Site/ValidState.Site.fsproj"
   ]

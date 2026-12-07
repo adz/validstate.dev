@@ -3,3 +3,6 @@
 output/
 **/bin/
 **/obj/
+
+# Work-in-progress posts stay local: docs/writing/NN-WIP-*.md
+docs/writing/??-WIP*
