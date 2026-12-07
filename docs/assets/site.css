@@ -808,18 +808,23 @@ body:has(.livedocs-blog-meta) .drawer-content main > div :not(pre) > code::after
   content: none;
 }
 
-/* Plain fenced blocks. */
+/* Plain fences share the article column and override Prism's block styling. */
 body:has(.livedocs-blog-meta) .drawer-content main > div > pre {
-  margin-top: 2rem;
-  margin-bottom: 2rem;
+  margin: 2rem auto !important;
   overflow: auto;
-  padding: 1.25rem;
+  padding: 1.25rem !important;
   border: 1px solid var(--vs-rule);
   border-radius: 0;
-  background: var(--vs-code-background);
+  background: var(--vs-code-background) !important;
   color: var(--vs-code-text);
   font: 400 .9rem/1.65 var(--vs-font-code);
   font-variant-ligatures: none;
+}
+
+body:has(.livedocs-blog-meta) .drawer-content main > div > pre > code {
+  color: inherit;
+  font: inherit;
+  text-shadow: none;
 }
 
 /* FsLiveDocs code blocks: the generator's syntax variables, mapped to ours. */
@@ -834,6 +839,21 @@ body:has(.livedocs-blog-meta) .drawer-content main > div > pre {
 .livedocs-shared-setup .livedocs-code {
   width: 100%;
   margin: 1rem 0 0 !important;
+}
+
+body:has(.livedocs-blog-meta) .livedocs-example-context > div {
+  padding: .75rem 1rem;
+  border-top-color: var(--vs-rule);
+  color: var(--vs-code-text);
+}
+
+body:has(.livedocs-blog-meta) .drawer-content main > div .livedocs-example-context > div code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 .8rem/1.6 var(--vs-font-code);
+  white-space: pre;
 }
 
 html[data-theme] .livedocs-code pre.code-frame {
@@ -869,6 +889,19 @@ html[data-theme] .livedocs-code pre.code-frame {
 
 .livedocs-code-header {
   padding: .5rem .75rem 0 !important;
+}
+
+.livedocs-transcript .livedocs-code-header {
+  padding-right: 4.5rem !important;
+}
+
+.livedocs-transcript .livedocs-code-toolbar {
+  top: .5rem;
+  right: .75rem;
+}
+
+.livedocs-transcript .livedocs-copy {
+  padding: .05rem .45rem;
 }
 
 .livedocs-status,
