@@ -1,4 +1,37 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const replayFrames = document.querySelectorAll("iframe.axial-chaos-embed");
+  const syncReplayTheme = frame => {
+    const root = frame.contentDocument?.documentElement;
+    if (root) root.dataset.theme = document.documentElement.dataset.theme;
+  };
+
+  if (replayFrames.length) {
+    const themeObserver = new MutationObserver(() => replayFrames.forEach(syncReplayTheme));
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  for (const frame of replayFrames) {
+    let observer;
+    const fitReplay = () => {
+      observer?.disconnect();
+      const body = frame.contentDocument?.querySelector("main#report")?.parentElement;
+      if (!body) return;
+
+      syncReplayTheme(frame);
+
+      const resize = () => {
+        const borderHeight = frame.offsetHeight - frame.clientHeight;
+        const contentHeight = Math.max(body.scrollHeight, body.getBoundingClientRect().height);
+        frame.style.height = `${Math.ceil(contentHeight) + borderHeight}px`;
+      };
+      observer = new ResizeObserver(resize);
+      observer.observe(body);
+      resize();
+    };
+    frame.addEventListener("load", fitReplay);
+    fitReplay();
+  }
+
   const navbar = document.querySelector("body > .navbar");
   if (!navbar) return;
 
@@ -16,6 +49,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const links = navbar.querySelectorAll(".menu-horizontal > li > a");
   if (!links.length) return;
+
+  for (const link of links) {
+    const target = new URL(link.href, location.href).pathname;
+    const inWriting = target === "/writing/index.html" && location.pathname.startsWith("/blog/");
+    if (target === location.pathname || inWriting) {
+      link.setAttribute("aria-current", "page");
+    }
+  }
+
+  // The generated palette menu is hidden; a plain toggle replaces it.
+  const themeToggles = [];
+  const syncThemeToggles = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    for (const button of themeToggles) {
+      button.textContent = next;
+      button.setAttribute("aria-label", `Switch to ${next} theme`);
+    }
+  };
+  const addThemeToggle = parent => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "theme-toggle";
+    button.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("theme", next);
+      syncThemeToggles();
+    });
+    themeToggles.push(button);
+    parent.append(button);
+  };
+  addThemeToggle(navbar);
+  const homeLinks = document.querySelector(".validstate-topics");
+  if (homeLinks) addThemeToggle(homeLinks);
+  syncThemeToggles();
 
   const menu = document.createElement("details");
   menu.className = "site-mobile-menu";
@@ -42,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const back = document.createElement("a");
       back.className = "reference-back";
       back.href = "/writing/index.html";
-      back.textContent = "← All writing";
+      back.textContent = "← all writing";
       tagPage.prepend(back);
     }
   } else if (location.pathname.startsWith("/api/")) {
@@ -73,13 +141,12 @@ document.addEventListener("DOMContentLoaded", () => {
   for (const tags of document.querySelectorAll(".livedocs-post-preview .livedocs-post-tags")) {
     const names = tags.textContent.split(",").map(tag => tag.trim()).filter(Boolean);
     tags.replaceChildren();
-    names.forEach((name, index) => {
-      if (index) tags.append(document.createTextNode(", "));
+    for (const name of names) {
       const link = document.createElement("a");
       link.href = `/blog/tags/${encodeURIComponent(name)}.html`;
       link.textContent = name;
       tags.append(link);
-    });
+    }
   }
 
   const postMeta = document.querySelector(".livedocs-blog-meta");
@@ -95,19 +162,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const details = document.createElement("details");
     const summary = document.createElement("summary");
-    summary.textContent = "In this article";
+    summary.textContent = "contents";
     const content = document.createElement("div");
     content.className = "post-sidebar-content";
 
     const writingLink = document.createElement("a");
     writingLink.className = "post-sidebar-writing";
     writingLink.href = "/writing/index.html";
-    writingLink.textContent = "← All writing";
+    writingLink.textContent = "← all writing";
     content.append(writingLink);
 
     if (sections.length) {
       const heading = document.createElement("h2");
-      heading.textContent = "On this page";
+      heading.textContent = "on this page";
       const list = document.createElement("ol");
       for (const section of sections) {
         const item = document.createElement("li");
@@ -122,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const topicHeading = document.createElement("h2");
-    topicHeading.textContent = "Topics";
+    topicHeading.textContent = "topics";
     const topics = document.createElement("div");
     topics.className = "post-sidebar-tags";
 
@@ -157,4 +224,43 @@ document.addEventListener("DOMContentLoaded", () => {
     syncSidebar();
     desktopSidebar.addEventListener("change", syncSidebar);
   }
+
+  addPrompt();
 });
+
+// A shell prompt above each page title, e.g. "~/projects $ ls".
+function addPrompt() {
+  const path = location.pathname;
+  const tag = /^\/blog\/tags\/([^/]+)\.html$/.exec(path)?.[1];
+  const post = /^\/blog\/([^/]+)\/(?:index\.html)?$/.exec(path)?.[1];
+
+  let prompt;
+  if (path === "/about.html") prompt = ["~", "cat about.md"];
+  else if (path.startsWith("/writing/")) prompt = ["~/writing", "ls -t"];
+  else if (path === "/projects.html") prompt = ["~/projects", "ls"];
+  else if (tag) prompt = ["~/writing", `grep -l "#${decodeURIComponent(tag)}" *.md`];
+  else if (post && post !== "tags") prompt = ["~/writing", `cat ${post}.md`];
+  if (!prompt) return;
+
+  const title = document.querySelector(
+    ".editorial-header h1, .livedocs-blog > h1, .drawer-content main > div > h1");
+  if (!title) return;
+
+  const line = document.createElement("p");
+  line.className = "term-prompt";
+  line.setAttribute("aria-hidden", "true");
+
+  const dir = document.createElement("span");
+  dir.className = "term-path";
+  dir.textContent = prompt[0];
+
+  const sigil = document.createElement("span");
+  sigil.className = "term-sigil";
+  sigil.textContent = "$";
+
+  const cursor = document.createElement("span");
+  cursor.className = "term-cursor";
+
+  line.append(dir, " ", sigil, ` ${prompt[1]}`, cursor);
+  title.before(line);
+}
