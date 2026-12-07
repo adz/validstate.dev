@@ -5,7 +5,7 @@ weight: 1
 
 <div class="validstate-home validstate-page">
   <div class="validstate-hero">
-    <p class="validstate-kicker">Notes on building software that makes the correct path the easy path.</p>
+    <p class="validstate-kicker">How can we make the correct path the easy path?</p>
     <a class="validstate-title" href="writing/index.html"><span>Valid</span><span class="state">State</span></a>
     <div class="validstate-path" aria-hidden="true"></div>
   </div>
