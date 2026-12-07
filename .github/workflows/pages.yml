@@ -26,6 +26,21 @@ jobs:
       - run: dotnet tool restore
       - run: dotnet build --nologo
       - run: dotnet livedocs build --interactive false --banner false
+      - name: Version site asset URLs
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          revision = os.environ["GITHUB_SHA"][:12]
+          asset = re.compile(r'((?:href|src)="[^"]*?assets/(?:site\.css|site\.js|axial-chaos-replay\.html))(?=["#])')
+          for page in Path("output").rglob("*.html"):
+              original = page.read_text(encoding="utf-8")
+              updated = asset.sub(lambda match: f"{match[1]}?v={revision}", original)
+              if updated != original:
+                  page.write_text(updated, encoding="utf-8")
+          PY
       - run: printf 'validstate.dev\n' > output/CNAME
       - uses: actions/upload-pages-artifact@v3
         with:
