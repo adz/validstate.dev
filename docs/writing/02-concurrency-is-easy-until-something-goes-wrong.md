@@ -8,21 +8,15 @@ summary: What happens to resources and concurrent work when an operation fails o
 
 # Concurrency is easy until something goes wrong
 
-I've spent a fair bit of this year working on [Axial](https://github.com/adz/Axial), a library for writing concurrent and effectful F# code.
+Suppose I need three connections to do some work. I open them concurrently with `Task.WhenAll`, then use a `try/finally` to put them back when I'm done.
 
-A lot of my motivation for building it comes from working on industrial control systems, but also from years of building web and desktop applications. There are some remarkably similar problems across all three.
+It looks fairly reasonable. But what if two connections open and the third one fails?
 
-Recently I've been playing with something I've called PixelRipper. I originally wanted to visualise different approaches to concurrent programming in .NET and see how they behaved under different workloads.
+We never get to the `try/finally`. Those two connections are still out there, and the code that was going to put them back never gets to see them.
 
-Some of the results surprised me.
+This is my post for the [F# Advent Calendar](https://sergeytihon.com/2026/10/25/f-advent-calendar-in-english-2026/).
 
-I expected creating threads directly to perform considerably worse than using the thread pool. In some of my experiments, it really didn't. Certainly not to the extent I'd expected.
-
-It got me thinking about what I actually want from a concurrency library.
-
-Performance matters, of course. But I think the much more interesting problems start when we introduce failure, cancellation, shared resources and dependencies between concurrent operations.
-
-So rather than trying to demonstrate everything Axial can do, I thought I'd pick a couple of those problems and play with them a bit.
+I put together a few small experiments in [axial-chaos](https://github.com/adz/axial-chaos) to see what happens when things go wrong. The experiments use [Axial](https://github.com/adz/Axial), an F# library I'm building to make it easier to manage concurrent work and the resources it uses.
 
 The visualisations below replay events from the experiments in this post. I ran them with .NET 10 and Axial 0.17.0.
 
@@ -83,11 +77,7 @@ let process () =
 
 We've got a `try/finally`. We're waiting for all our tasks. We're releasing all our connections when we're finished.
 
-It looks fairly reasonable.
-
-But what happens if the third connection fails to open?
-
-`Task.WhenAll` waits for all three acquisitions and then throws when we await it. We never actually get to the `try/finally`.
+Here's where the leak from the opening comes in. `Task.WhenAll` waits for all three acquisitions and then throws when we await it. We never actually get to the `try/finally`.
 
 Two connections were successfully acquired, but our code never received the array of connections to release.
 
@@ -148,6 +138,10 @@ let acquireScopedConn =
 
 `acquireScopedConn` is a flow. Each time it runs, it acquires a connection, registers its release with the scope and returns the connection.
 
+In the experiment, putting the connection back in the pool is a synchronous operation. I wrap it with `Flow.sync (fun () -> pool.Release connection)` so it runs when the scope releases the connection.
+
+If you've used ZIO in Scala or Effect in TypeScript, this might look familiar. Both were big influences on Axial. I wanted to take ideas like this, make them feel natural to use in F#, and see how much I could get the compiler to check for me. [ZIO scopes](https://zio.dev/reference/resource/scope/) · [Effect scopes](https://effect.website/docs/v3/resource-management/scope)
+
 `Flow.sequencePar` takes a list of flows and gives us one flow that runs them concurrently. If all three acquisitions succeed, it gives us the connections in the same order as the input list. That's the list we pass to `work`.
 
 ```fsharp no-check reason="Excerpt with setup supplied by the surrounding example"
@@ -170,9 +164,11 @@ We can acquire resources sequentially or concurrently. We can move that acquisit
 
 Let's compare all four approaches.
 
-Each panel below is a separate pool. The version with the late `finally` has two connections left after 16 batches. Both the tracked version and the Axial version get all 24 back after every batch.
+Each panel below is a separate pool. The squares start clear. A connection goes green when it's released and red if the batch returns while it's still held. The replay slows down the recorded events so you can see them happen.
 
-<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html#connections" title="Connection pool replay" width="760" height="460" loading="lazy"></iframe>
+The version with the late `finally` has two connections available after 16 batches. Both the tracked version and the Axial version get all 24 back after every batch.
+
+<iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?v=5#connections" title="Connection pool replay" width="760" height="460" loading="lazy"></iframe>
 
 The important comparison isn't really between the first implementation and Axial. It's between the last two.
 
@@ -331,34 +327,6 @@ Of course, passing a few hundred randomised tests doesn't prove correctness. The
 
 But I think it's a considerably better starting point than hoping we've considered every possible interaction ourselves.
 
-## Why I think this matters more now
-
-I've been thinking about this quite a bit in the context of using LLMs to write software.
-
-LLMs are remarkably good at generating code that works. I'm less comfortable relying on them to consider all the different ways in which a piece of concurrent code might not work.
-
-To be fair, I'm not particularly comfortable relying on myself to do that either.
-
-As we introduce concurrency, the number of possible execution paths grows very quickly. Then we introduce failure and cancellation, and things get considerably more complicated.
-
-What I find interesting about structured concurrency is that we're not necessarily getting better at reasoning about all those possibilities.
-
-We're removing some of them.
-
-If a parallel operation guarantees that its owned children have settled before it returns, we don't have to reason about what those children might be doing after it returns.
-
-If a resource is owned by a scope, we don't have to independently establish ownership every time we compose the operation that acquires it with something else.
-
-It's one of the reasons I like using types to represent domain invariants.
-
-If we've constructed a type that cannot represent an invalid state, we don't need to continually reason about what happens when that invalid state occurs.
-
-We're reducing the number of things we need to think about.
-
-I think this is a much more interesting direction than just trying to get LLMs to generate better code.
-
-We can change the code they're being asked to generate.
-
 ## A slightly different way of thinking about libraries
 
 I've spent a lot of time thinking about what makes a library useful.
@@ -379,13 +347,11 @@ Structured concurrency isn't going to solve those problems for us.
 
 But there are whole classes of problems that I'd much rather solve in a library than repeatedly solve in application code.
 
-Especially if a growing proportion of that application code is going to be generated by LLMs.
+I've been thinking about this in the context of using LLMs to write software, too. I'm less comfortable relying on them to think through all the ways a piece of concurrent code can fail. To be fair, I'm not particularly comfortable relying on myself to do that either.
 
-I'd rather give them a smaller problem to solve.
+If I'm starting another batch, I want to know the last one has finished and I've got all my connections back. I'd much rather be able to rely on that every time I use the same abstraction.
 
 That's a large part of why I'm building Axial.
-
-And it's something I'd like to explore a lot more.
 
 ---
 
