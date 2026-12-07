@@ -9,7 +9,7 @@ weight: 3
       <header class="editorial-header">
         <div>
           <h1>About</h1>
-          <p>Adam Davies · Software developer and team lead · Adelaide, Australia</p>
+          <p>Adam Davies · Software developer and tech lead · Adelaide, Australia</p>
         </div>
         <img class="profile-photo" src="images/adam-davies.png" alt="Adam Davies">
       </header>

@@ -10,7 +10,7 @@ weight: 1
     <div class="validstate-path" aria-hidden="true"></div>
   </div>
   <footer class="validstate-footer">
-    <p>Adam Davies · Software developer and team leader</p>
+    <p>Adam Davies · Software developer and tech lead</p>
     <p class="validstate-topics"><a href="about.html">about</a> · <a href="writing/index.html">writing</a> · <a href="projects.html">projects</a> · <a href="blog/feed.xml">RSS</a></p>
   </footer>
 </div>
