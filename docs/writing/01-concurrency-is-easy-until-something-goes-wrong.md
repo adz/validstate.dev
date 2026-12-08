@@ -313,45 +313,13 @@ I've also been running torture tests against [queues](https://github.com/adz/Axi
 
 One of these tests found that interrupting a queue reader during a handoff could let another reader take a later item first. [The fix makes the next reader wait until that handoff has finished.](https://github.com/adz/Axial/commit/ad6f92b3493c67a3529ecba0a9fd0e22aede1884)
 
-That's one of the reasons I think this approach is worthwhile. I'm not particularly interested in claiming that I've built a concurrency library that can't have bugs. I haven't.
+A few hundred randomised runs don't cover every schedule, and the event log can only show what I instrumented. But that queue test found a bug I could fix in one place, without asking every caller to work around it.
 
-I'm interested in concentrating these sorts of problems somewhere we can systematically investigate them.
+## When the batch returns
 
-If we discover a bug in the way parallel operations are interrupted, we can fix it in the implementation of parallel operations.
+I still have to decide which failures should stop a batch and make sure the work cooperates with interruption. Cancelling a task won't undo a database write it already made.
 
-We don't have to independently discover and fix that same class of bug in every application using them.
-
-And once we've established some confidence in those abstractions, we can use them to build considerably more complicated things.
-
-Of course, passing a few hundred randomised tests doesn't prove correctness. There are still possible execution sequences we haven't explored, and there are limitations to what our instrumentation can observe.
-
-But I think it's a considerably better starting point than hoping we've considered every possible interaction ourselves.
-
-## A slightly different way of thinking about libraries
-
-I've spent a lot of time thinking about what makes a library useful.
-
-I used to think about it primarily in terms of what functionality it provided and how much code it saved me from writing.
-
-Increasingly, I find myself thinking about what guarantees it provides and how those guarantees compose.
-
-It's not just that `Flow.sequencePar` saves me from writing some cancellation code.
-
-It's that I can use it inside another concurrent operation, which itself acquires resources, which might be interrupted by something else, and still have a useful set of properties I can reason about.
-
-There are still plenty of things we need to get right.
-
-We still need to understand our domain. We need to decide how failures should be handled. We need to ensure our operations cooperate with interruption. We need to be careful about side effects that can't be undone.
-
-Structured concurrency isn't going to solve those problems for us.
-
-But there are whole classes of problems that I'd much rather solve in a library than repeatedly solve in application code.
-
-I've been thinking about this in the context of using LLMs to write software, too. I'm less comfortable relying on them to think through all the ways a piece of concurrent code can fail. To be fair, I'm not particularly comfortable relying on myself to do that either.
-
-If I'm starting another batch, I want to know the last one has finished and I've got all my connections back. I'd much rather be able to rely on that every time I use the same abstraction.
-
-That's a large part of why I'm building Axial.
+If I'm starting another batch, I want to know the last one has finished and I've got all my connections back. I want the same thing when I use `Flow.sequencePar` inside another parallel operation. I'd rather test that behaviour in Axial than write the cancellation and cleanup again in each application, whether it's me writing the code or an LLM.
 
 ---
 
