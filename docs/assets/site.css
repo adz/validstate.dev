@@ -462,20 +462,25 @@ body.validstate-tag-page .livedocs-blog-card .badge::before {
 }
 
 /* Status line under the title, in place of a decorative rule. */
-.validstate-path {
+.validstate-status {
   margin: clamp(2rem, 5vw, 3.5rem) 0 0;
   color: var(--vs-muted);
   font-size: clamp(.9rem, 1.3vw, 1rem);
 }
 
-.validstate-path::before {
+.validstate-status a {
+  display: inline;
   color: var(--vs-accent);
-  content: "[ ok ] ";
+  font: inherit;
+  vertical-align: baseline;
   white-space: pre;
+  text-decoration: none;
 }
 
-.validstate-path::after {
-  content: "all invariants hold";
+/* Terminal reverse video: highlight the status without moving the line. */
+.validstate-status a:is(:hover, :focus-visible) {
+  color: var(--vs-background);
+  background: var(--vs-accent);
 }
 
 .validstate-footer {
@@ -1342,7 +1347,7 @@ body.validstate-api-page .drawer-content main .card {
   .validstate-hero { align-self: center; transform: none; }
   .validstate-kicker { margin-bottom: 1rem; }
   .validstate-title { font-size: clamp(3.5rem, 21vw, 6rem); }
-  .validstate-path { margin-top: 1.5rem; }
+  .validstate-status { margin-top: 1.5rem; }
   .validstate-footer { flex-direction: column; align-items: flex-start; gap: .75rem; padding-top: 1rem; }
 }
 
@@ -1350,7 +1355,7 @@ body.validstate-api-page .drawer-content main .card {
   .validstate-home { padding-block: .5rem; }
   .validstate-kicker { margin-bottom: .5rem; line-height: 1.4; }
   .validstate-title { font-size: clamp(3rem, 16vw, 4.5rem); }
-  .validstate-path { margin-top: .5rem; }
+  .validstate-status { margin-top: .5rem; }
   .validstate-footer { margin-top: .5rem; padding-top: .5rem; }
 }
 

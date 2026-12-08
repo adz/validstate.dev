@@ -7,7 +7,7 @@ weight: 1
   <div class="validstate-hero">
     <p class="validstate-kicker">How can we make the correct path the easy path?</p>
     <a class="validstate-title" href="writing/index.html"><span>Valid</span><span class="state">State</span></a>
-    <div class="validstate-path" aria-hidden="true"></div>
+    <div class="validstate-status"><a href="writing/index.html" aria-label="[ ok ] — Writing">[ ok ]</a> all invariants hold</div>
   </div>
   <footer class="validstate-footer">
     <p>Adam Davies · Software developer and tech lead</p>
