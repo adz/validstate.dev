@@ -8,11 +8,15 @@ summary: Building API payloads, deriving bad inputs and checking responses with 
 
 # JSON is a wire format, not a testing DSL
 
-Reified.Data brings the ease of working with dynamic data in a scripting language to F#. It gives me a structured value I can build, inspect and change. That's useful in all sorts of places. For this post, I thought I'd show how I use it to build API test fixtures and prepare the variations I want to send. [Reified.Data documentation](https://adz.github.io/Reified/data/index.html)
+My API needs JSON on the wire. In a test, I might want to start with a valid request, leave out a field or give it a value of the wrong type. I want to make those changes in F# and render the JSON when I'm ready to send the request.
+
+[Reified.Data](https://adz.github.io/Reified/data/index.html) gives me `Data`, an F# type for structured values whose shape can vary. Reified uses it as input to its schemas: I can map values from JSON, config files or command-line arguments into `Data` and check them against the same schema. In these tests I build the `Data` values directly.
+
+I'll use a device registration endpoint to show why I keep those steps separate. If I interpolate an ID containing quotes into the JSON, the parser can reject the request before the server validates the ID. My test can get the `400 Bad Request` it expected without testing the ID at all.
 
 ## A small payload
 
-Suppose we've got a device registration endpoint. Let's start with just an ID and an enabled flag. For a fixed request, I'd probably write the JSON.
+I'll start with an ID and an enabled flag. For a fixed request this small, I'd probably write the JSON.
 
 ```json
 {
@@ -64,7 +68,7 @@ with :? JsonException ->
     printfn "The server's JSON parser would reject this request."
 ```
 
-Interpolation inserts the quotes in `quotedId` as-is, producing `"deviceId":"MAC-"001""`. If all my test checks is a 400, it might pass even though the server never gets to validate the device ID.
+The interpolated field comes out as `"deviceId":"MAC-"001""`. Here's the same ID passed as an F# string to the fixture builder:
 
 ```fsharp run
 let parameterisedPayload (id: string) =
@@ -152,7 +156,7 @@ let negativeInterval =
 `Data.patch` gives me a new request, so I can still use `baseline` for the successful case. I also want to know what happens when the interval is missing, when somebody sends it as a string and when they send `null`. Once I've got a few of these, I can name them and build them together.
 
 ```fsharp run
-let cases =
+let requests =
     baseline
     |> variants [
         variant "valid" []
@@ -161,14 +165,12 @@ let cases =
         variant "string interval" [ replace "config.pollInterval" "100" ]
         variant "null interval" [ replace "config.pollInterval" nil ]
     ]
-
-let requests =
-    cases
-    |> List.map (fun case -> case.Name, Data.Json.render case.Value)
 ```
 
 ```fsharp transcript
-> requests |> List.iter (fun (name, request) -> printfn "%s: %s" name request);;
+> requests
+- |> List.map (fun req -> $"{req.Name}: {Data.Json.render req.Value}")
+- |> List.iter (printfn "%s");;
 valid: {"deviceId":"MAC-001","config":{"enabled":true,"pollInterval":100},"protocols":["modbus"]}
 missing interval: {"deviceId":"MAC-001","config":{"enabled":true},"protocols":["modbus"]}
 negative interval: {"deviceId":"MAC-001","config":{"enabled":true,"pollInterval":-1},"protocols":["modbus"]}

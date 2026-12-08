@@ -168,9 +168,7 @@ The version with the late `finally` has two connections available after 16 batch
 
 <iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?section=connections" title="Connection pool replay" width="760" height="460"></iframe>
 
-The important comparison isn't really between the first implementation and Axial. It's between the last two.
-
-Both are intended to do the right thing. But in one of them, the application is responsible for coordinating resource ownership. In the other, that coordination is part of the abstraction we're using.
+The tracked version gets all its connections back because the application records and releases each acquisition. With Axial, the scope does that bookkeeping.
 
 I'd much rather have to get that abstraction right once.
 
@@ -188,8 +186,6 @@ What should happen?
 
 Should its siblings continue running? What about their children? Should the parent return immediately? Who releases the resources? What if we cancel the whole operation while that's happening?
 
-These aren't really questions about how to run things concurrently. They're questions about how to coordinate concurrent work.
-
 ## A little concurrency chaos machine
 
 I've put together a small experiment to explore this.
@@ -198,17 +194,11 @@ The experiment starts a tree of concurrent operations. Each leaf acquires a reso
 
 We can watch the operations run, see which resources are currently acquired, and introduce failure or cancellation.
 
-The things I'm interested in aren't how many operations we can run per second or how quickly we can start them.
-
-I'm interested in what happens when we stop.
-
-In particular, when the top-level operation returns:
+When the top-level operation returns, I want to know:
 
 - Is anything still running?
 - Are any resources still acquired?
 - Can anything belonging to that operation still modify state?
-
-These seem like fairly reasonable things to want to know.
 
 Choose a successful run, a nested failure or an external cancellation in the replay below. You can scrub through it to see which leaves still hold resources. Each leaf takes 180 ms to release its resource. All three versions record a leaf as finished after its release has finished, so the dots in the trees mean the same thing.
 
@@ -248,9 +238,7 @@ In Axial, `Flow.sequencePar` does both jobs. When it receives a child's failure,
 
 There's a difference in when the request goes out. The Task example calls `cts.Cancel()` as soon as the leaf hits the failure. If the Axial child has its own scope, that scope finishes cleaning up before `sequencePar` sees the failure and interrupts the siblings.
 
-Signalling cancellation isn't the same thing as having stopped. An operation might still be finishing some work or releasing a resource.
-
-I don't just want to know that I've asked everything to stop. I want to know that it has stopped.
+A branch can still be working or releasing a resource after it gets the stop signal. I don't just want to know that I've asked everything to stop. I want to know that it has stopped.
 
 In Axial, our tree of concurrent operations is essentially this:
 
@@ -299,7 +287,7 @@ Start with **Correct**, seed **1002**, in the wall below. Open the **Recorded ev
 
 In the **Checks** tab, hover over a check or tab to it to see what it tests. Its **code** link shows how.
 
-That matters if the caller starts another batch as soon as the first one returns. It might expect to have all its connections back, while the old batch still has some of them. The outcome alone doesn't tell us that. The event log does.
+That matters if the caller starts another batch as soon as the first one returns. It might expect to have all its connections back, while the old batch still has some of them.
 
 <iframe class="axial-chaos-embed" src="/assets/axial-chaos-replay.html?section=stress" title="Seeded runs and invariant checks" width="760" height="460"></iframe>
 

@@ -15,21 +15,19 @@ weight: 3
       </header>
       <div class="about-copy">
         <p>
-          I've spent many years building software and leading teams. I still enjoy getting close 
-          to the code, lifting people up so they can do their best work, and helping teams find a
-          clearer way forward.
+          I've spent much of my career building software and leading teams. I still like getting into the code.
+          A question I keep coming back to in F# is how much of a rule I can put in the type, so the next
+          person changing the code doesn't have to remember it.
         </p>
         <p>
-          AI is part of how I build now. It makes ideas quick and easy to try, but also makes good design,
-          honest feedback, and careful review more valuable. I'm interested in tools that help everyone do
-          better work with it.
+          I use AI to try ideas quickly. When I review a patch it wrote, I want to know what the tests
+          actually checked and what still comes down to reading the diff.
         </p>
         <p>
-          Valid State is where I share what I'm trying and learning about types, architecture, effects, and
-          AI-assisted development. I want the useful ideas to be approachable, whether you're new to them
-          or have been building software for years.
+          I write here about F#, types, architecture, and building software with AI. Some posts explain
+          decisions I've made in my own projects. Others are notes on problems I'm still working through.
+          If something here connects with your own work, I'd love to hear about it.
         </p>
-        <p>If something here helps you with your own work, I'd love to hear about it.</p>
         <p><a href="https://github.com/adz">GitHub →</a></p>
       </div>
     </section>
