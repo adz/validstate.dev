@@ -1,5 +1,6 @@
 {
   "siteName": "Valid State",
+  "blogFeedFullContent": true,
   "logoText": "VS",
   "stylesheet": "assets/site.css",
   "headHtml": "<script defer src=\"/assets/site.js\"></script>",
