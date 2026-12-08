@@ -29,6 +29,16 @@ weight: 4
         </span>
       </article>
       <article class="project">
+        <h2>validstate</h2>
+        <div class="project-description">
+          <p>Agent skills for building reliable F# software on the validstate libraries.</p>
+          <p>...note this blog is validstate.dev which is distinct</p>
+        </div>
+        <span class="project-links">
+          <a href="https://github.com/adz/validstate" aria-label="ValidState" title="GitHub"><i class="bi bi-github"></i></a>
+        </span>
+      </article>
+      <article class="project">
         <h2>FsLiveDocs</h2>
         <p>Documentation that compiles examples, connects guides to APIs, and produces durable, AI-readable output.</p>
         <span class="project-links">
